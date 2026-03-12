@@ -1,0 +1,40 @@
+.bottom-bar {
+  height: var(--bottom-bar-height);
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+  background: var(--bg-secondary);
+  border-top: 1px solid var(--border-color);
+  user-select: none;
+}
+
+.bottom-bar-info {
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+
+.bottom-bar-add {
+  margin-left: auto;
+  width: 22px;
+  height: 22px;
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+  border-radius: 3px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.bottom-bar-add:hover:not(:disabled) {
+  background: var(--bg-tertiary);
+  color: var(--text-primary);
+}
+
+.bottom-bar-add--disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}

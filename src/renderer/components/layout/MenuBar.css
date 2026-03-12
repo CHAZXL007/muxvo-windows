@@ -1,0 +1,135 @@
+.menu-bar {
+  height: var(--menu-bar-height);
+  display: flex;
+  align-items: center;
+  background: rgba(10, 14, 20, 0.7);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border-bottom: 1px solid var(--border);
+  padding: 0 12px;
+  gap: 2px;
+  position: relative;
+  user-select: none;
+  z-index: 300;
+  flex-shrink: 0;
+}
+
+[data-theme="light"] .menu-bar {
+  background: rgba(240, 240, 243, 0.7);
+}
+
+.menu-bar__drag-region {
+  position: absolute;
+  inset: 0;
+  -webkit-app-region: drag;
+}
+
+body.name-editing .menu-bar__drag-region {
+  -webkit-app-region: no-drag;
+}
+
+.menu-bar__title {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  pointer-events: none;
+  z-index: 1;
+  margin-right: 8px;
+  /* leave space for macOS traffic lights */
+  margin-left: 72px;
+}
+
+.menu-bar__tabs {
+  display: flex;
+  gap: 2px;
+  z-index: 2;
+  -webkit-app-region: no-drag;
+}
+
+.menu-bar__tab {
+  padding: 5px 14px;
+  border-radius: 5px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all 0.15s;
+  font-family: var(--font-sans);
+  position: relative;
+  background: transparent;
+  border: none;
+}
+
+.menu-bar__tab:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.menu-bar__tab--active {
+  background: var(--accent-glow);
+  color: var(--accent);
+}
+
+.menu-bar__badge {
+  font-size: 10px;
+  font-weight: 700;
+  background: var(--accent-glow);
+  color: var(--accent);
+  padding: 0 5px;
+  border-radius: 8px;
+  margin-left: 6px;
+}
+
+.menu-bar__back-btn {
+  position: absolute;
+  right: 12px;
+  z-index: 2;
+  -webkit-app-region: no-drag;
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background 150ms, color 150ms;
+}
+
+.menu-bar__back-btn:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.menu-bar__right-group {
+  margin-left: auto;
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  z-index: 2;
+  -webkit-app-region: no-drag;
+  flex-shrink: 0;
+}
+
+.menu-bar__icon-btn {
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  background: transparent;
+  border: none;
+  color: var(--text-secondary);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s;
+}
+
+.menu-bar__icon-btn:hover {
+  color: var(--text-primary);
+  background: var(--bg-hover);
+}
+
+.menu-bar__icon-btn svg {
+  width: 15px;
+  height: 15px;
+}

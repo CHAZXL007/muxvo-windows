@@ -1,0 +1,71 @@
+/* Muxvo global styles — dark theme terminal workbench */
+
+@import './styles/theme.css';
+@import './styles/animations.css';
+
+.app {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.app-content {
+  flex: 1;
+  overflow: hidden;
+  position: relative;
+}
+
+/* Chat history overlay (full-screen below menu bar) */
+.chat-history-overlay {
+  position: fixed;
+  top: var(--menu-bar-height);
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 180;
+  background: var(--bg-deep);
+}
+
+/* Skills panel overlay (full-screen below menu bar) */
+.skills-panel-overlay {
+  position: fixed;
+  top: var(--menu-bar-height);
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 180;
+  background: var(--bg-deep);
+}
+
+/* MCP panel overlay (full-screen below menu bar) */
+.mcp-panel-overlay {
+  position: fixed;
+  top: var(--menu-bar-height);
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 180;
+  background: var(--bg-deep);
+}
+
+/* Hooks panel overlay (full-screen below menu bar) */
+.hooks-panel-overlay {
+  position: fixed;
+  top: var(--menu-bar-height);
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 180;
+  background: var(--bg-deep);
+}
+
+/* Plugins panel overlay (full-screen below menu bar) */
+.plugins-panel-overlay {
+  position: fixed;
+  top: var(--menu-bar-height);
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 10;
+  background: var(--bg-deep);
+}

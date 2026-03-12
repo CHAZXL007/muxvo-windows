@@ -1,0 +1,596 @@
+/* TileEffects.css — Terminal tile visual styles (aligned with prototype-history-A.html) */
+
+/* === Base tile === */
+.tile {
+  background: var(--bg-card);
+  border-radius: 10px;
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  cursor: pointer;
+  transition: box-shadow 0.3s ease, border-color 0.3s ease, filter 0.3s ease, outline-color 0.3s ease;
+  border: 2px solid var(--border);
+  outline: 3px solid transparent;
+  outline-offset: 2px;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3), 0 12px 40px rgba(0, 0, 0, 0.15);
+}
+
+.tile:hover {
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+/* === Tile header === */
+.tile-header {
+  display: flex;
+  align-items: center;
+  padding: 6px 10px;
+  background: var(--bg-primary);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+  gap: 8px;
+  position: relative;
+  z-index: 2; /* Above sidebar overlay (z-index: 1) so header buttons stay clickable */
+}
+
+/* Status dot */
+.tile-status {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.tile-status--running {
+  background: var(--success);
+  box-shadow: 0 0 6px var(--success);
+  animation: statusPulse 2s ease-in-out infinite;
+}
+
+.tile-status--idle {
+  background: var(--text-muted);
+}
+
+.tile-status--waiting {
+  background: #ef4444;
+  box-shadow: 0 0 6px #ef4444;
+  animation: statusPulse 1s ease-in-out infinite;
+}
+
+.tile-waiting-badge {
+  font-size: 11px;
+  font-weight: 700;
+  color: #fff;
+  background: #ef4444;
+  min-width: 18px;
+  height: 18px;
+  line-height: 18px;
+  text-align: center;
+  padding: 0 4px;
+  border-radius: 50%;
+  margin-right: 4px;
+  animation: badgePulse 1.5s ease-in-out infinite;
+  flex-shrink: 0;
+  box-shadow: 0 0 8px rgba(239, 68, 68, 0.6);
+}
+
+@keyframes badgePulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.6; }
+}
+
+/* WaitingInput: tile border glow — outline not clipped by parent overflow */
+@keyframes borderGlow {
+  0%, 100% {
+    border-color: rgba(239, 68, 68, 0.7);
+    outline-color: rgba(239, 68, 68, 0.2);
+  }
+  50% {
+    border-color: rgba(239, 68, 68, 1);
+    outline-color: rgba(239, 68, 68, 0.5);
+  }
+}
+
+.tile--waiting {
+  animation: borderGlow 2.5s ease-in-out infinite;
+  border: 2px solid rgba(239, 68, 68, 0.7);
+  outline-color: rgba(239, 68, 68, 0.2);
+  /* Override transition: exclude border-color and outline-color to avoid
+     conflict with borderGlow animation (animation + transition on same
+     property causes flash when .tile--waiting is added/removed) */
+  transition: box-shadow 0.3s ease, filter 0.3s ease;
+}
+
+.tile--waiting .tile-header {
+  border-bottom-color: rgba(239, 68, 68, 0.2);
+}
+
+/* Outline-only glow for dual-state: selected(amber border) + waiting(red outline) */
+@keyframes outlineGlow {
+  0%, 100% { outline-color: rgba(239, 68, 68, 0.3); }
+  50%      { outline-color: rgba(239, 68, 68, 0.7); }
+}
+
+/* When both selected/focused AND waiting: keep amber border, pulse red outline */
+.tile--waiting.tile-selected,
+.tile--waiting.tile-focused {
+  animation: outlineGlow 2.5s ease-in-out infinite;
+}
+
+/* Cwd path (clickable, subdued) */
+.tile-cwd {
+  font-size: 11px;
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  cursor: pointer;
+  transition: all 0.15s;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 60px;
+  flex-shrink: 1;
+}
+
+.tile-cwd:hover {
+  text-decoration: underline;
+  color: var(--cyan);
+}
+
+/* Separator between cwd and name */
+.tile-separator {
+  color: var(--text-muted);
+  font-size: 10px;
+  margin: 0 6px;
+  flex-shrink: 0;
+}
+
+/* Clickable name area — enlarged hit target */
+.tile-name-clickable {
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  flex: 1;
+  min-width: 0;
+  min-height: 24px;
+  padding: 2px 4px;
+  border-radius: 3px;
+}
+
+.tile-name-clickable:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+/* Custom name */
+.tile-custom-name {
+  font-size: 12px;
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex-shrink: 1;
+}
+
+.tile-custom-name--placeholder {
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+/* Name editing input */
+.tile-custom-name-input {
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--accent);
+  outline: none;
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  width: 100px;
+  caret-color: var(--accent);
+  padding: 0 2px;
+}
+
+/* Worktree project badge (green, shown for worktree terminals) */
+.tile-worktree-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 10px;
+  font-weight: 600;
+  padding: 1px 6px;
+  border-radius: 3px;
+  background: rgba(166, 227, 161, 0.15);
+  color: #a6e3a1;
+  flex-shrink: 0;
+  font-family: var(--font-mono);
+  white-space: nowrap;
+}
+
+[data-theme="light"] .tile-worktree-badge {
+  background: rgba(64, 160, 43, 0.12);
+  color: #40a02b;
+}
+
+/* Worktree/branch button (icon-only) */
+.tile-worktree-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3px 5px;
+  border-radius: 4px;
+  background: transparent;
+  border: 1px solid transparent;
+  color: #a6e3a1;
+  transition: all 0.15s;
+  flex-shrink: 0;
+  z-index: 10;
+  cursor: pointer;
+  opacity: 0.7;
+}
+
+.tile-worktree-btn:hover {
+  background: rgba(166, 227, 161, 0.15);
+  border-color: rgba(166, 227, 161, 0.3);
+  opacity: 1;
+}
+
+.tile-worktree-btn svg {
+  width: 16px;
+  height: 16px;
+}
+
+[data-theme="light"] .tile-worktree-btn {
+  color: #40a02b;
+}
+
+[data-theme="light"] .tile-worktree-btn:hover {
+  background: rgba(64, 160, 43, 0.12);
+  border-color: rgba(64, 160, 43, 0.25);
+}
+
+/* File/folder button (icon-only) */
+.tile-file-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3px 5px;
+  border-radius: 4px;
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--accent);
+  transition: all 0.15s;
+  flex-shrink: 0;
+  z-index: 10;
+  cursor: pointer;
+  opacity: 0.7;
+}
+
+.tile-file-btn:hover {
+  background: rgba(232, 167, 72, 0.15);
+  border-color: rgba(232, 167, 72, 0.3);
+  opacity: 1;
+}
+
+.tile-file-btn svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* Maximize / focus button (amber in dark, blue in light) */
+.tile-max-btn {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: 4px;
+  background: rgba(232, 167, 72, 0.15);
+  border: 1px solid rgba(232, 167, 72, 0.3);
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 600;
+  font-family: var(--font-sans);
+  transition: all 0.15s;
+  flex-shrink: 0;
+  z-index: 10;
+  cursor: pointer;
+}
+
+.tile-max-btn:hover {
+  background: rgba(232, 167, 72, 0.3);
+  border-color: rgba(232, 167, 72, 0.5);
+}
+
+[data-theme="light"] .tile-max-btn {
+  background: rgba(232, 167, 72, 0.15);
+  border-color: rgba(232, 167, 72, 0.3);
+  color: var(--accent);
+}
+
+[data-theme="light"] .tile-max-btn:hover {
+  background: rgba(232, 167, 72, 0.3);
+  border-color: rgba(232, 167, 72, 0.5);
+}
+
+.tile-max-btn svg {
+  width: 12px;
+  height: 12px;
+}
+
+/* Back-to-tiling button (icon-only, replaces maximize in focused mode) */
+.tile-tiling-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  background: rgba(232, 167, 72, 0.15);
+  border: 1px solid rgba(232, 167, 72, 0.3);
+  border-radius: 6px;
+  color: var(--accent);
+  cursor: pointer;
+  transition: all 0.2s;
+  flex-shrink: 0;
+  z-index: 10;
+}
+
+.tile-tiling-btn:hover {
+  background: rgba(232, 167, 72, 0.3);
+  color: var(--accent);
+  border-color: rgba(232, 167, 72, 0.5);
+}
+
+.tile-tiling-btn svg {
+  width: 14px;
+  height: 14px;
+}
+
+/* Back-to-tiling button — light theme (warm gray / scheme D) */
+[data-theme="light"] .tile-tiling-btn {
+  background: rgba(232, 167, 72, 0.15);
+  border-color: rgba(232, 167, 72, 0.3);
+  color: var(--accent);
+}
+
+[data-theme="light"] .tile-tiling-btn:hover {
+  background: rgba(232, 167, 72, 0.3);
+  color: var(--accent);
+  border-color: rgba(232, 167, 72, 0.5);
+}
+
+/* Close button (subtle) */
+.tile-close-btn {
+  display: flex;
+  align-items: center;
+  padding: 3px 6px;
+  border-radius: 4px;
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--text-secondary);
+  font-size: 11px;
+  transition: all 0.15s;
+  flex-shrink: 0;
+  z-index: 10;
+  cursor: pointer;
+}
+
+.tile-close-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: var(--border);
+  color: var(--text-primary);
+}
+
+.tile-close-btn svg {
+  width: 12px;
+  height: 12px;
+}
+
+/* Tile name area */
+.tile-name {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  flex: 1;
+  font-family: var(--font-mono);
+  display: flex;
+  align-items: center;
+  gap: 0;
+  min-width: 0;
+  overflow: hidden;
+}
+
+/* === Tile terminal content === */
+.tile-terminal {
+  flex: 1;
+  overflow: hidden;
+}
+
+/* === Selected / Focused states === */
+.tile-focused {
+  height: 100%;
+  z-index: 100;
+  border-color: var(--border-focus);
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.5), 0 0 80px rgba(232, 167, 72, 0.06);
+}
+
+.tile-focused .tile-name {
+  color: var(--accent);
+}
+
+.tile-selected {
+  border-color: var(--accent);
+}
+
+.tile-selected .tile-name {
+  color: var(--accent);
+}
+
+/* === Status dot breathing pulse === */
+@keyframes statusPulse {
+  0%,
+  100% {
+    box-shadow: 0 0 6px var(--success);
+  }
+  50% {
+    box-shadow: 0 0 12px var(--success), 0 0 24px rgba(74, 222, 128, 0.3);
+  }
+}
+
+/* === Entrance animation === */
+@keyframes tileEnter {
+  from {
+    opacity: 0;
+    transform: translateY(40px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.tile-enter {
+  animation: tileEnter 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: calc(var(--stagger-index, 0) * 50ms);
+}
+
+/* === Drag & Drop === */
+.tile.dragging {
+  opacity: 0.4;
+}
+
+.tile.drag-over {
+  border-color: var(--accent) !important;
+  box-shadow: 0 0 0 2px rgba(232, 167, 72, 0.18), 0 4px 16px rgba(0, 0, 0, 0.3) !important;
+}
+
+.tile-header[draggable='true'] {
+  cursor: grab;
+}
+
+.tile-header[draggable='true']:active {
+  cursor: grabbing;
+}
+
+/* === Terminal search bar === */
+.terminal-search-bar {
+  position: absolute;
+  top: 4px;
+  right: 8px;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--bg-card, #2d2d2d);
+  border: 1px solid var(--border, #444);
+  border-radius: 6px;
+  padding: 4px 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+.terminal-search-bar input {
+  background: transparent;
+  border: 1px solid var(--border, #555);
+  color: var(--text-primary, #ccc);
+  font-family: var(--font-mono, monospace);
+  font-size: 12px;
+  padding: 3px 6px;
+  border-radius: 4px;
+  outline: none;
+  width: 180px;
+}
+
+.terminal-search-bar input:focus {
+  border-color: var(--accent, #e8a748);
+}
+
+.terminal-search-bar button {
+  background: transparent;
+  border: 1px solid var(--border, #555);
+  color: var(--text-secondary, #999);
+  padding: 2px 6px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 11px;
+  line-height: 1;
+}
+
+.terminal-search-bar button:hover {
+  background: var(--bg-hover, #3d3d3d);
+  color: var(--text-primary, #ccc);
+}
+
+/* === FAB: Add Terminal === */
+.terminal-grid__fab {
+  position: absolute;
+  bottom: 20px;
+  right: 20px;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #e8a748, #d4943a);
+  color: #0a0e14;
+  border: none;
+  font-size: 22px;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 16px rgba(232, 167, 72, 0.3), 0 1px 4px rgba(0, 0, 0, 0.3);
+  transition: all 0.2s;
+  line-height: 1;
+  z-index: 50;
+}
+
+.terminal-grid__fab:hover {
+  transform: scale(1.08);
+  box-shadow: 0 6px 24px rgba(232, 167, 72, 0.4), 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+.terminal-grid__fab:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+  transform: none;
+}
+
+[data-theme="light"] .terminal-grid__fab {
+  background: linear-gradient(135deg, #d4943a, #c4842a);
+  color: #fff;
+  box-shadow: 0 4px 16px rgba(196, 132, 42, 0.3), 0 1px 4px rgba(0, 0, 0, 0.15);
+}
+
+[data-theme="light"] .terminal-grid__fab:hover {
+  box-shadow: 0 6px 24px rgba(196, 132, 42, 0.4), 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+/* === File drop overlay (on xterm area) === */
+.xterm-file-drop-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(232, 167, 72, 0.06);
+  border: 2px dashed rgba(232, 167, 72, 0.5);
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 600;
+  font-family: var(--font-sans);
+  pointer-events: none;
+  z-index: 15;
+  animation: dropOverlayFadeIn 0.15s ease;
+}
+
+@keyframes dropOverlayFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+[data-theme="light"] .xterm-file-drop-overlay {
+  background: rgba(196, 132, 42, 0.06);
+  border-color: rgba(196, 132, 42, 0.5);
+}

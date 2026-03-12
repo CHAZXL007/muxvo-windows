@@ -1,0 +1,385 @@
+.settings-modal__backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 500;
+  background: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.settings-modal {
+  width: 420px;
+  max-width: 90vw;
+  max-height: 80vh;
+  overflow-y: auto;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: var(--shadow-dialog);
+  animation: settingsModalIn 0.2s ease-out;
+}
+
+@keyframes settingsModalIn {
+  from {
+    opacity: 0;
+    transform: scale(0.95) translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.settings-modal__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.settings-modal__title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.settings-modal__title svg {
+  width: 18px;
+  height: 18px;
+  color: var(--accent);
+}
+
+.settings-modal__close {
+  background: none;
+  border: none;
+  color: var(--text-secondary);
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 6px;
+  font-size: 18px;
+  line-height: 1;
+  transition: all 0.15s;
+}
+
+.settings-modal__close:hover {
+  color: var(--text-primary);
+  background: var(--bg-hover);
+}
+
+.settings-modal__body {
+  padding: 8px 20px 20px;
+}
+
+.settings-modal__section {
+  margin-top: 16px;
+}
+
+.settings-modal__section-title {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--text-muted);
+  margin-bottom: 10px;
+}
+
+.settings-modal__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 0;
+}
+
+.settings-modal__label {
+  font-size: 13px;
+  color: var(--text-primary);
+}
+
+.settings-modal__desc {
+  font-size: 11px;
+  color: var(--text-secondary);
+  margin-top: 2px;
+}
+
+/* Stepper (for startup terminal count) */
+.settings-modal__stepper {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--bg-card);
+}
+
+.settings-modal__stepper-btn {
+  width: 32px;
+  height: 30px;
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.settings-modal__stepper-btn:hover:not(:disabled) {
+  background: var(--bg-hover);
+  color: var(--accent);
+}
+
+.settings-modal__stepper-btn:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+.settings-modal__stepper-value {
+  width: 36px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+  border-left: 1px solid var(--border);
+  border-right: 1px solid var(--border);
+  line-height: 30px;
+}
+
+/* Radio-style toggle buttons */
+.settings-modal__toggle-group {
+  display: flex;
+  gap: 4px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 2px;
+}
+
+.settings-modal__toggle-btn {
+  padding: 5px 14px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.settings-modal__toggle-btn:hover {
+  color: var(--text-primary);
+}
+
+.settings-modal__toggle-btn--active {
+  background: var(--accent);
+  color: #000;
+  font-weight: 600;
+}
+
+/* Tour restart button */
+.settings-modal__tour-btn {
+  padding: 6px 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg-card);
+  color: var(--text-primary);
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.settings-modal__tour-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* Shortcuts list */
+.settings-modal__shortcut-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.settings-modal__shortcut-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+}
+
+.settings-modal__shortcut-item + .settings-modal__shortcut-item {
+  border-top: 1px solid var(--border);
+}
+
+.settings-modal__shortcut-label {
+  font-size: 13px;
+  color: var(--text-primary);
+}
+
+.settings-modal__kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  padding: 2px 7px;
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  box-shadow: 0 1px 0 var(--border);
+  white-space: nowrap;
+}
+
+.settings-modal__kbd-group {
+  display: flex;
+  gap: 4px;
+}
+
+/* Dock badge compact toggle */
+.settings-modal__badge-toggle {
+  display: flex;
+  gap: 3px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 2px;
+  flex-shrink: 0;
+}
+
+.settings-modal__badge-toggle-btn {
+  padding: 5px 11px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 0.15s;
+  white-space: nowrap;
+}
+
+.settings-modal__badge-toggle-btn:hover {
+  color: var(--text-primary);
+}
+
+.settings-modal__badge-toggle-btn--active {
+  background: var(--accent);
+  color: #000;
+  font-weight: 600;
+}
+
+[data-theme="light"] .settings-modal__badge-toggle-btn--active {
+  color: #fff;
+}
+
+/* Dock badge interval sub-row */
+.settings-modal__badge-sub-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 0 0;
+}
+
+.settings-modal__badge-sub-label {
+  font-size: 11px;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.settings-modal__badge-sub-label::before {
+  content: '';
+  width: 12px;
+  height: 1px;
+  background: var(--border);
+}
+
+.settings-modal__badge-sub-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.settings-modal__badge-sub-unit {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+/* Stepper editable input */
+.settings-modal__stepper-input {
+  min-width: 36px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+  background: transparent;
+  border: none;
+  border-left: 1px solid var(--border);
+  border-right: 1px solid var(--border);
+  line-height: 30px;
+  font-family: inherit;
+  -moz-appearance: textfield;
+  outline: none;
+  padding: 0 4px;
+}
+
+.settings-modal__stepper-input::-webkit-inner-spin-button,
+.settings-modal__stepper-input::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+/* Default terminal cwd controls */
+.settings-modal__cwd-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  max-width: 60%;
+}
+
+.settings-modal__cwd-path {
+  font-size: 11px;
+  color: var(--text-secondary);
+  max-width: 160px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  direction: rtl;
+  text-align: left;
+}
+
+/* What's New link */
+.settings-modal__whats-new-link {
+  color: var(--accent);
+  text-decoration: none;
+  cursor: pointer;
+  margin-left: 4px;
+}
+
+.settings-modal__whats-new-link:hover {
+  text-decoration: underline;
+}
+
+/* Light theme adjustments */
+[data-theme="light"] .settings-modal__toggle-btn--active {
+  color: #fff;
+}

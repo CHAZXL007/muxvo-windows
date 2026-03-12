@@ -1,0 +1,179 @@
+/**
+ * MarkdownPreview Styles
+ *
+ * Dark theme styling for Markdown content (PRD spec compliant)
+ */
+
+.markdown-preview {
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.8;
+  color: var(--text-primary);
+  padding: 24px 32px;
+  overflow-y: auto;
+  height: 100%;
+}
+
+/* Headings */
+.markdown-preview h1 {
+  font-size: 1.8em;
+  font-weight: bold;
+  color: var(--text-primary);
+  border-bottom: 1px solid var(--bg-elevated);
+  padding-bottom: 0.3em;
+  margin: 1em 0 0.5em;
+}
+
+.markdown-preview h2 {
+  font-size: 1.5em;
+  font-weight: bold;
+  color: var(--text-primary);
+  margin: 0.8em 0 0.4em;
+}
+
+.markdown-preview h3 {
+  font-size: 1.25em;
+  font-weight: bold;
+  color: var(--text-primary);
+  margin: 0.6em 0 0.3em;
+}
+
+.markdown-preview h4,
+.markdown-preview h5,
+.markdown-preview h6 {
+  font-size: 1em;
+  font-weight: bold;
+  color: var(--text-primary);
+}
+
+/* Bold & Italic */
+.markdown-preview strong {
+  color: var(--text-primary);
+}
+
+.markdown-preview em {
+  font-style: italic;
+}
+
+.markdown-preview del {
+  text-decoration: line-through;
+  opacity: 0.7;
+}
+
+/* Links */
+.markdown-preview a {
+  color: var(--info);
+  text-decoration: none;
+}
+
+.markdown-preview a:hover {
+  text-decoration: underline;
+}
+
+/* Code */
+.markdown-preview code {
+  background: var(--code-bg, rgba(248, 165, 194, 0.15));
+  color: var(--code-fg, #f8a5c2);
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+.markdown-preview pre {
+  background: var(--bg-elevated);
+  border-radius: 8px;
+  padding: 1em;
+  overflow-x: auto;
+  margin: 1em 0;
+}
+
+.markdown-preview pre code {
+  background: none;
+  color: var(--text-primary);
+  padding: 0;
+  font-size: 1em;
+}
+
+/* Blockquotes */
+.markdown-preview blockquote {
+  border-left: 4px solid var(--border);
+  padding-left: 1em;
+  color: var(--text-secondary);
+  font-style: italic;
+  margin: 1em 0;
+}
+
+/* Lists */
+.markdown-preview ul,
+.markdown-preview ol {
+  padding-left: 2em;
+  margin: 0.5em 0;
+}
+
+.markdown-preview li {
+  margin: 0.25em 0;
+}
+
+/* Task lists */
+.markdown-preview .task-list-item {
+  list-style: none;
+  margin-left: -1.5em;
+}
+
+.markdown-preview .task-list-item input[type='checkbox'] {
+  margin-right: 0.5em;
+}
+
+/* Tables */
+.markdown-preview table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 1em 0;
+}
+
+.markdown-preview th {
+  background: var(--bg-elevated);
+  font-weight: bold;
+  color: var(--text-primary);
+}
+
+.markdown-preview th,
+.markdown-preview td {
+  border: 1px solid var(--bg-elevated);
+  padding: 8px 12px;
+  text-align: left;
+}
+
+/* Horizontal rule */
+.markdown-preview hr {
+  border: none;
+  border-top: 1px solid var(--bg-elevated);
+  margin: 1.5em 0;
+}
+
+/* Images */
+.markdown-preview img {
+  max-width: 100%;
+  border-radius: 8px;
+}
+
+/* Mermaid diagrams */
+.markdown-preview .mermaid,
+.mermaid-block {
+  display: flex;
+  justify-content: center;
+  margin: 1em 0;
+  overflow-x: auto;
+  background: var(--bg-elevated);
+  border-radius: 8px;
+  padding: 1em;
+}
+
+.mermaid-block--error {
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  white-space: pre-wrap;
+  justify-content: flex-start;
+}

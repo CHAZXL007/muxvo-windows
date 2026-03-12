@@ -1,0 +1,341 @@
+/* FileTempView — Three-column: file tree | file content | terminal sidebar */
+
+.file-temp-view {
+  position: fixed;
+  top: var(--menu-bar-height, 36px);
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  z-index: 150;
+  background: var(--bg-deep);
+}
+
+/* === Back button === */
+.file-temp-view__back {
+  width: 32px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  cursor: pointer;
+  color: var(--accent);
+  background: var(--accent-muted);
+  border: 1px solid var(--accent-glow);
+  flex-shrink: 0;
+  transition: all 0.15s;
+}
+.file-temp-view__back svg {
+  transition: transform 0.2s;
+}
+.file-temp-view__back:hover {
+  background: var(--accent-glow);
+}
+.file-temp-view__back:hover svg {
+  transform: translateX(-3px);
+}
+
+/* === Resize handle === */
+.file-temp-view__resize-handle {
+  width: 6px;
+  cursor: col-resize;
+  background: transparent;
+  flex-shrink: 0;
+  transition: background 0.15s;
+}
+.file-temp-view__resize-handle:hover {
+  background: var(--accent-glow);
+}
+.file-temp-view__resize-handle:active {
+  background: var(--accent);
+}
+
+/* === Left column: file tree (slides in from right) === */
+.file-temp-view__files {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  flex-shrink: 0;
+  border-right: 1px solid var(--border);
+  /* Entrance animation: start from far right */
+  transform: translateX(calc(100vw - 320px));
+  transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.file-temp-view__files--entered {
+  transform: translateX(0);
+}
+.file-temp-view__files-header {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+  font-weight: 600;
+}
+.file-temp-view__files-title {
+  color: var(--accent);
+  font-family: var(--font-mono);
+}
+/* Toggle hidden files button in file tree header */
+.file-temp-view__toggle-hidden {
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  cursor: pointer;
+  color: var(--text-muted);
+  background: transparent;
+  border: 1px solid transparent;
+  transition: all 0.15s;
+}
+.file-temp-view__toggle-hidden:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+.file-temp-view__toggle-hidden--active {
+  color: var(--accent);
+  background: var(--accent-muted);
+  border-color: var(--accent-glow);
+}
+
+.file-temp-view__files-content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px;
+}
+
+/* === Middle column: file content === */
+.file-temp-view__content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  /* Fade in after file tree slides */
+  opacity: 0;
+  transition: opacity 0.3s ease 0.15s;
+}
+.file-temp-view--entered .file-temp-view__content {
+  opacity: 1;
+}
+.file-temp-view__content-header {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+.file-temp-view__content-filename {
+  flex: 1;
+}
+.file-temp-view__content-tag {
+  font-size: 10px;
+  padding: 1px 6px;
+  border-radius: 3px;
+  font-weight: 600;
+}
+.file-temp-view__content-tag--markdown {
+  background: var(--accent-glow);
+  color: var(--info);
+}
+.file-temp-view__content-tag--code {
+  background: var(--accent-glow);
+  color: var(--purple);
+}
+.file-temp-view__content-tag--text {
+  background: var(--accent-glow);
+  color: var(--text-secondary);
+}
+.file-temp-view__content-tag--image {
+  background: var(--accent-glow);
+  color: var(--success);
+}
+.file-temp-view__content-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px;
+  font-size: 13px;
+  line-height: 1.8;
+  background: var(--bg-primary);
+}
+/* Code view inside temp view */
+.file-temp-view__code {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--text-primary);
+}
+.file-temp-view__code-line {
+  display: flex;
+  gap: 16px;
+}
+.file-temp-view__code-num {
+  color: var(--text-muted);
+  width: 30px;
+  text-align: right;
+  flex-shrink: 0;
+  user-select: none;
+}
+.file-temp-view__code-text {
+  flex: 1;
+}
+.file-temp-view__text {
+  color: var(--text-secondary);
+  white-space: pre-wrap;
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+.file-temp-view__image {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 200px;
+}
+.file-temp-view__image img {
+  max-width: 100%;
+  max-height: calc(100vh - 150px);
+  object-fit: contain;
+  border-radius: 4px;
+}
+
+/* === Editor textarea === */
+.file-temp-view__editor {
+  width: 100%;
+  height: 100%;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.7;
+  padding: 16px;
+  border: none;
+  outline: none;
+  resize: none;
+  overflow-y: auto;
+  tab-size: 2;
+  -moz-tab-size: 2;
+}
+.file-temp-view__editor:focus {
+  outline: none;
+}
+
+/* Unsaved changes dot */
+.file-temp-view__dirty-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--warning, #f59e0b);
+  margin-right: 6px;
+  vertical-align: middle;
+}
+
+/* Edit/Preview toggle button */
+.file-temp-view__mode-btn {
+  padding: 2px 10px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-secondary);
+  transition: all 0.15s;
+}
+.file-temp-view__mode-btn:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+.file-temp-view__mode-btn--active {
+  background: var(--accent-glow);
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+/* === PDF Preview === */
+.pdf-preview {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+}
+
+.pdf-preview--loading,
+.pdf-preview--error {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  color: var(--text-secondary, #888);
+  font-size: 14px;
+}
+
+.pdf-preview__toolbar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--border, #333);
+  flex-shrink: 0;
+}
+
+.pdf-preview__toolbar button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: 1px solid var(--border, #444);
+  border-radius: 4px;
+  color: var(--text-primary, #ccc);
+  cursor: pointer;
+  padding: 4px 6px;
+}
+
+.pdf-preview__toolbar button:hover:not(:disabled) {
+  background: var(--hover, #333);
+}
+
+.pdf-preview__toolbar button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.pdf-preview__page-info,
+.pdf-preview__zoom-info {
+  font-size: 12px;
+  color: var(--text-secondary, #888);
+  min-width: 50px;
+  text-align: center;
+}
+
+.pdf-preview__separator {
+  width: 1px;
+  height: 16px;
+  background: var(--border, #444);
+  margin: 0 4px;
+}
+
+.pdf-preview__canvas-container {
+  flex: 1;
+  overflow: auto;
+  display: flex;
+  justify-content: center;
+  padding: 16px;
+}
+
+.pdf-preview__canvas-container canvas {
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+/* === Right column: terminal sidebar (entered state) === */
+.file-temp-view__sidebar--entered {
+  opacity: 1 !important;
+}
