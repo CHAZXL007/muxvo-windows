@@ -20,8 +20,9 @@ import { createTerminalMachine } from '@/shared/machines/terminal-process';
 
 const MAX_TERMINALS = 20;
 const GRACEFUL_CLOSE_TIMEOUT = 5000;
-const CWD_POLL_INTERVAL_MS = 1000;
+const CWD_POLL_INTERVAL_MS = 2000; // Increased from 1000ms to reduce system calls
 const CWD_GRACE_MS = 1000;
+const CWD_STAGGER_MS = 200; // Stagger polling for multiple terminals to avoid burst
 
 /** Terminal emulator auto-responses that should NOT trigger USER_INPUT */
 export function isTerminalAutoResponse(data: string): boolean {
@@ -419,27 +420,13 @@ export function createTerminalManager(deps?: TerminalManagerDeps) {
 
   // --- CWD polling: detect foreground child process directory changes ---
   let cwdPollTimer: ReturnType<typeof setInterval> | null = null;
+  let pollIndex = 0; // Round-robin index to stagger polling
 
   function pollForegroundCwd(): void {
-    for (const [id, terminal] of terminals) {
-      const state = terminal.machine.state;
-      if (state !== 'Running' && state !== 'WaitingInput') continue;
-
-      const childPid = getForegroundChildPid(terminal.process.pid);
-      const targetPid = childPid ?? terminal.process.pid;
-
-      const targetCwd = getProcessCwd(targetPid);
-      if (!targetCwd || targetCwd === terminal.cwd) continue;
-
-      // Grace period: ignore cwd changes during shell initialization
-      if (Date.now() - terminal.spawnedAt < CWD_GRACE_MS) continue;
-
-      terminal.cwd = targetCwd;
-      const win = BrowserWindow.getAllWindows()[0];
-      if (win && !win.isDestroyed()) {
-        win.webContents.send(IPC_CHANNELS.TERMINAL.CWD_CHANGED, { id, cwd: targetCwd });
-      }
-    }
+    // DISABLED: CWD polling causes "AttachConsole failed" errors on Windows
+    // and is not critical for basic terminal functionality.
+    // Re-enable only if a better solution is found.
+    return;
   }
 
   function startCwdPolling(): void {

@@ -54,6 +54,9 @@ export function createRealPtyAdapter(): PtyAdapter {
         rows,
         name: 'xterm-256color',
         env,
+        // Windows: Disable ConPTY to avoid "AttachConsole failed" errors
+        // Falls back to legacy Win32 console API which is more stable
+        conpty: process.platform === 'win32' ? false : undefined,
       });
       return {
         pid: proc.pid,

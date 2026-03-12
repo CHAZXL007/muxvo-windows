@@ -16,6 +16,7 @@ import { stripPromptEolMark } from '@/shared/utils/strip-prompt-eol-mark';
 import { glyphLog } from '../../utils/glyph-logger';
 import { termLog } from '../../utils/term-debug-logger';
 import { updateTerminalSizeCache } from '../../utils/terminal-size-cache';
+import { terminalEventBus } from '../../utils/terminal-event-bus';
 import '@xterm/xterm/css/xterm.css';
 
 /** Minimum terminal dimensions to send to PTY. Prevents hard-wrapping damage
@@ -392,92 +393,82 @@ export function XTermRenderer({ terminalId, suppressResize }: Props): JSX.Elemen
       }
     });
 
-    // Listen for UI theme changes to update xterm theme live
-    const onThemeChange = (e: Event) => {
-      const theme = (e as CustomEvent).detail?.theme;
-      const terminalThemeName = theme === 'light' ? 'light' : 'dark';
-      term.options.theme = resolveTerminalTheme(terminalThemeName);
-    };
-    window.addEventListener('muxvo:theme-change', onThemeChange);
-
-    // Refit after global zoom changes (webFrame.setZoomFactor alters viewport dimensions)
-    const onGlobalZoom = () => {
-      requestAnimationFrame(() => { if (!disposed) safeFit('globalZoom'); });
-    };
-    window.addEventListener('muxvo:global-zoom', onGlobalZoom);
-
-    // Listen for force-refit requests (e.g. after FileTempView overlay closes)
-    const onRefit = () => {
-      if (!disposed) {
-        glyphLog('refit', `id=${terminalId.slice(0, 5)} cols=${term.cols} rows=${term.rows}`);
-        const prevCols = term.cols;
-        const prevRows = term.rows;
-        safeFit('forceRefit');
-        // If fit didn't change dimensions, force re-send to PTY (overlay close may
-        // have left PTY out of sync). But respect suppressResize + MIN_COLS guards.
-        if (term.cols === prevCols && term.rows === prevRows) {
-          if (!suppressResizeRef.current && term.cols >= MIN_COLS_FOR_RESIZE && term.rows >= MIN_ROWS_FOR_RESIZE) {
-            logResize(terminalId, term.cols, term.rows, 'FORCE_RESYNC');
-            window.api.terminal.resize(terminalId, term.cols, term.rows);
-          }
-        }
-        // If dimensions changed, safeFit → fitAddon.fit() → term.onResize fires
-        // through the normal guarded path (suppressResize + MIN_COLS check)
-      }
-    };
-    window.addEventListener('muxvo:terminal-refit', onRefit);
-
-    // Sidebar activation: receive focus request from overlay
-    const onTerminalFocusReq = (e: Event) => {
-      const { detail } = e as CustomEvent;
-      if (detail === terminalId && !disposed) {
-        const rect = containerRef.current?.getBoundingClientRect();
-        termLog('focus', `id=${terminalId} containerW=${Math.round(rect?.width ?? 0)} containerH=${Math.round(rect?.height ?? 0)} cols=${term.cols} rows=${term.rows}`);
-        term.focus();
-      }
-    };
-    window.addEventListener('muxvo:terminal-focus', onTerminalFocusReq);
-
-    // Sidebar activation: receive scroll forwarding from overlay
-    const onTerminalScrollReq = (e: Event) => {
-      const { detail } = e as CustomEvent<{ id: string; deltaY: number }>;
-      if (detail.id === terminalId && !disposed) {
-        const lines = Math.round(detail.deltaY / 20);
-        if (lines !== 0) term.scrollLines(lines);
-      }
-    };
-    window.addEventListener('muxvo:terminal-scroll', onTerminalScrollReq);
-
     // Pause cursor blink when window loses focus to reduce idle CPU usage.
     // WebGL renderer's rAF loop runs continuously when cursorBlink is true,
     // even when the window is behind other windows. Pausing the blink
     // eliminates the primary render trigger when user isn't looking at the app.
     const savedCursorBlink = term.options.cursorBlink;
-    const onWindowBlur = () => {
-      if (!disposed) {
-        term.options.cursorBlink = false;
-        glyphLog('cursor', `id=${terminalId.slice(0, 5)} BLINK_PAUSE reason=blur`);
-      }
-    };
-    const onWindowFocus = () => {
-      if (!disposed) {
-        term.options.cursorBlink = savedCursorBlink ?? true;
-        glyphLog('cursor', `id=${terminalId.slice(0, 5)} BLINK_RESUME reason=focus`);
-      }
-    };
-    const onVisibilityChange = () => {
-      if (disposed) return;
-      if (document.hidden) {
-        term.options.cursorBlink = false;
-        glyphLog('cursor', `id=${terminalId.slice(0, 5)} BLINK_PAUSE reason=visibility`);
-      } else {
-        term.options.cursorBlink = savedCursorBlink ?? true;
-        glyphLog('cursor', `id=${terminalId.slice(0, 5)} BLINK_RESUME reason=visibility`);
-      }
-    };
-    window.addEventListener('blur', onWindowBlur);
-    window.addEventListener('focus', onWindowFocus);
-    document.addEventListener('visibilitychange', onVisibilityChange);
+
+    // Subscribe to global events via the event bus (single listener per event type)
+    const unsubscribe = terminalEventBus.subscribe(terminalId, {
+      onThemeChange: (e) => {
+        const theme = (e as CustomEvent).detail?.theme;
+        const terminalThemeName = theme === 'light' ? 'light' : 'dark';
+        if (!disposed) {
+          term.options.theme = resolveTerminalTheme(terminalThemeName);
+        }
+      },
+      onGlobalZoom: () => {
+        if (!disposed) {
+          requestAnimationFrame(() => safeFit('globalZoom'));
+        }
+      },
+      onRefit: () => {
+        if (!disposed) {
+          glyphLog('refit', `id=${terminalId.slice(0, 5)} cols=${term.cols} rows=${term.rows}`);
+          const prevCols = term.cols;
+          const prevRows = term.rows;
+          safeFit('forceRefit');
+          // If fit didn't change dimensions, force re-send to PTY (overlay close may
+          // have left PTY out of sync). But respect suppressResize + MIN_COLS guards.
+          if (term.cols === prevCols && term.rows === prevRows) {
+            if (!suppressResizeRef.current && term.cols >= MIN_COLS_FOR_RESIZE && term.rows >= MIN_ROWS_FOR_RESIZE) {
+              logResize(terminalId, term.cols, term.rows, 'FORCE_RESYNC');
+              window.api.terminal.resize(terminalId, term.cols, term.rows);
+            }
+          }
+          // If dimensions changed, safeFit → fitAddon.fit() → term.onResize fires
+          // through the normal guarded path (suppressResize + MIN_COLS check)
+        }
+      },
+      onFocus: (e) => {
+        const { detail } = e as CustomEvent<string>;
+        if (detail === terminalId && !disposed) {
+          const rect = containerRef.current?.getBoundingClientRect();
+          termLog('focus', `id=${terminalId} containerW=${Math.round(rect?.width ?? 0)} containerH=${Math.round(rect?.height ?? 0)} cols=${term.cols} rows=${term.rows}`);
+          term.focus();
+        }
+      },
+      onScroll: (e) => {
+        const { detail } = e as CustomEvent<{ id: string; deltaY: number }>;
+        if (detail.id === terminalId && !disposed) {
+          const lines = Math.round(detail.deltaY / 20);
+          if (lines !== 0) term.scrollLines(lines);
+        }
+      },
+      onWindowBlur: () => {
+        if (!disposed) {
+          term.options.cursorBlink = false;
+          glyphLog('cursor', `id=${terminalId.slice(0, 5)} BLINK_PAUSE reason=blur`);
+        }
+      },
+      onWindowFocus: () => {
+        if (!disposed) {
+          term.options.cursorBlink = savedCursorBlink ?? true;
+          glyphLog('cursor', `id=${terminalId.slice(0, 5)} BLINK_RESUME reason=focus`);
+        }
+      },
+      onVisibilityChange: () => {
+        if (disposed) return;
+        if (document.hidden) {
+          term.options.cursorBlink = false;
+          glyphLog('cursor', `id=${terminalId.slice(0, 5)} BLINK_PAUSE reason=visibility`);
+        } else {
+          term.options.cursorBlink = savedCursorBlink ?? true;
+          glyphLog('cursor', `id=${terminalId.slice(0, 5)} BLINK_RESUME reason=visibility`);
+        }
+      },
+    });
 
     return () => {
       termLog('unmount', `id=${terminalId}`);
@@ -485,14 +476,7 @@ export function XTermRenderer({ terminalId, suppressResize }: Props): JSX.Elemen
       clearTimeout(safetyTimer);
       unsubOutput();
       observer.disconnect();
-      window.removeEventListener('muxvo:theme-change', onThemeChange);
-      window.removeEventListener('muxvo:global-zoom', onGlobalZoom);
-      window.removeEventListener('muxvo:terminal-refit', onRefit);
-      window.removeEventListener('muxvo:terminal-focus', onTerminalFocusReq);
-      window.removeEventListener('muxvo:terminal-scroll', onTerminalScrollReq);
-      window.removeEventListener('blur', onWindowBlur);
-      window.removeEventListener('focus', onWindowFocus);
-      document.removeEventListener('visibilitychange', onVisibilityChange);
+      unsubscribe(); // Clean up event bus subscriptions
       scrollDisposable.dispose();
       writeDisposable.dispose();
       addonManager.disposeAll();

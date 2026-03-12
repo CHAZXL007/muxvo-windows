@@ -34,6 +34,7 @@ import { trackEvent } from './hooks/useAnalytics';
 // import { startRendererPerfLogger } from './utils/renderer-perf-logger';  // DISABLED for performance
 import { useGlobalZoom } from './hooks/useGlobalZoom';
 import { useCompositorGuard } from './hooks/useCompositorGuard';
+import { terminalEventBus } from './utils/terminal-event-bus';
 import { ANALYTICS_EVENTS } from '@/shared/constants/analytics-events';
 import type { ChatSource } from '@/shared/types/chat.types';
 import './App.css';
@@ -42,6 +43,13 @@ export function App(): JSX.Element {
   const [initialLocale, setInitialLocale] = useState<Locale>('zh');
   const [uiTheme, setUiTheme] = useState<'dark' | 'light'>('dark');
   useGlobalZoom();
+
+  // Initialize the terminal event bus (single global listeners for all terminals)
+  // This prevents N terminals × 8 event listeners = 8N listeners problem
+  useEffect(() => {
+    terminalEventBus.init();
+    return () => terminalEventBus.dispose();
+  }, []);
 
   // Start renderer performance logger (DISABLED for better performance)
   // Re-enable only when debugging performance issues

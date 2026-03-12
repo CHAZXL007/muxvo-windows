@@ -17,6 +17,12 @@ import { pathToFileURL } from 'url';
 import { is } from '@electron-toolkit/utils';
 import { getLatestRelease, formatReleaseAsMarkdown } from '@/shared/utils/changelog-parser';
 
+// Fix Windows ConPTY "AttachConsole failed" errors
+// Use persistent console to avoid node-pty ConPTY issues on Windows
+if (process.platform === 'win32') {
+  process.env.NODEPTY_USEPERSISTENT_CONSOLE = '1';
+}
+
 // Register custom protocol for serving local files (images, etc.)
 // Must be called before app.whenReady()
 protocol.registerSchemesAsPrivileged([
