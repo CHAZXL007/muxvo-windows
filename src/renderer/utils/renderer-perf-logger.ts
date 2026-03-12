@@ -53,8 +53,14 @@ function sendReport(): void {
   }
 }
 
-/** Increment a named counter. Call from hot paths. */
+/** Increment a named counter. Call from hot paths.
+ *  COMPLETELY DISABLED in production for optimal performance.
+ *  Only active in development when explicitly started. */
 export function trackRenderer(event: string): void {
+  // Early return for maximum performance - zero overhead in production
+  if (process.env.NODE_ENV !== 'development') return;
+  if (!started) return;
+
   counters[event] = (counters[event] || 0) + 1;
 }
 

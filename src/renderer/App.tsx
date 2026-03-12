@@ -31,7 +31,7 @@ import { AuthProvider } from './contexts/AuthContext';
 import { I18nProvider, useI18n, type Locale } from './i18n';
 import { mapExtToFileType, toLocalFileUrl } from './utils/file-tree';
 import { trackEvent } from './hooks/useAnalytics';
-import { startRendererPerfLogger } from './utils/renderer-perf-logger';
+// import { startRendererPerfLogger } from './utils/renderer-perf-logger';  // DISABLED for performance
 import { useGlobalZoom } from './hooks/useGlobalZoom';
 import { useCompositorGuard } from './hooks/useCompositorGuard';
 import { ANALYTICS_EVENTS } from '@/shared/constants/analytics-events';
@@ -43,9 +43,10 @@ export function App(): JSX.Element {
   const [uiTheme, setUiTheme] = useState<'dark' | 'light'>('dark');
   useGlobalZoom();
 
-  // Start renderer performance logger (writes to ~/.muxvo/logs/perf.log via IPC)
+  // Start renderer performance logger (DISABLED for better performance)
+  // Re-enable only when debugging performance issues
   useEffect(() => {
-    startRendererPerfLogger();
+    // startRendererPerfLogger();  // Commented out to improve performance
   }, []);
 
   useEffect(() => {

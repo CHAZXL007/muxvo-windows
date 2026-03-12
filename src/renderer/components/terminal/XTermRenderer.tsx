@@ -24,8 +24,9 @@ import '@xterm/xterm/css/xterm.css';
 const MIN_COLS_FOR_RESIZE = 10;
 const MIN_ROWS_FOR_RESIZE = 2;
 
-/** Diagnostic logging — set to false after debugging */
-const RESIZE_DEBUG = true;
+/** Diagnostic logging — DISABLED for performance
+ * Set to true only when debugging resize issues */
+const RESIZE_DEBUG = false;
 
 function logFit(id: string, src: string, container: HTMLElement | null, cols: number, rows: number, action: string): void {
   if (!RESIZE_DEBUG) return;
@@ -188,7 +189,7 @@ export function XTermRenderer({ terminalId, suppressResize }: Props): JSX.Elemen
       if (viewport) viewport.style.visibility = 'hidden';
 
       fitAddon.fit();
-      trackRenderer('fitCall');
+      // trackRenderer('fitCall');  // DISABLED for performance
       logFit(terminalId, source, containerRef.current, term.cols, term.rows,
         `${prevCols}x${prevRows}→${term.cols}x${term.rows}`);
       termLog('fit', `id=${terminalId} src=${source} prev=${prevCols}x${prevRows} now=${term.cols}x${term.rows} containerW=${Math.round(containerRef.current?.getBoundingClientRect().width ?? 0)} containerH=${Math.round(containerRef.current?.getBoundingClientRect().height ?? 0)}`);
@@ -305,19 +306,15 @@ export function XTermRenderer({ terminalId, suppressResize }: Props): JSX.Elemen
 
     const unsubOutput = window.api.terminal.onOutput((event) => {
       if (event.id === terminalId) {
-        trackRenderer('ipcOutput');
+        // trackRenderer('ipcOutput');  // DISABLED for performance
         if (!bufferedDataWritten) {
           pendingLiveData.push(event.data);
           // Always log queued events (rare, only during buffer fetch)
           termLog('output', `id=${terminalId} bytes=${event.data.length} buffered=true queueLen=${pendingLiveData.length}`);
         } else {
-          trackRenderer('termWrite');
+          // trackRenderer('termWrite');  // DISABLED for performance
           term.write(event.data);
-          // Sampled log (2%) for live output
-          if (Math.random() < 0.02) {
-            const rect = containerRef.current?.getBoundingClientRect();
-            termLog('write', `id=${terminalId} bytes=${event.data.length} lines=${term.buffer.active.length} cols=${term.cols} rows=${term.rows} containerW=${Math.round(rect?.width ?? 0)} containerH=${Math.round(rect?.height ?? 0)}`);
-          }
+          // Sampled log DISABLED for performance - only enable when debugging
         }
       }
     });
@@ -376,7 +373,7 @@ export function XTermRenderer({ terminalId, suppressResize }: Props): JSX.Elemen
         console.log(`[XTERM:resizeObs] id=${terminalId.slice(0, 5)} w=${Math.round(width)} h=${Math.round(height)} viewportY=${buf.viewportY} baseY=${buf.baseY}`);
       }
       safeFit('resizeObs');
-      trackRenderer('resizeObs');
+      // trackRenderer('resizeObs');  // DISABLED for performance
     });
     observer.observe(containerRef.current);
 
