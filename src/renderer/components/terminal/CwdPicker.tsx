@@ -73,24 +73,31 @@ export function CwdPicker({
   }, [open, onClose]);
 
   const handleSelectPath = async (path: string) => {
+    console.log('[CwdPicker] handleSelectPath called, path:', path);
     // Get foreground process
     const processResp = await window.api.terminal.getForegroundProcess(terminalId);
+    console.log('[CwdPicker] getForegroundProcess result:', processResp);
     if (!processResp.success || !processResp.data) {
       console.error('Failed to get foreground process');
       return;
     }
 
     const processName = processResp.data.name;
+    console.log('[CwdPicker] processName:', processName, 'isShell:', isShellProcess(processName));
 
     // Check if it's a shell
     if (isShellProcess(processName)) {
       // Shell → write cd command + update cwd
       const cdCmd = `cd ${escapeShellPath(path)}\n`;
+      console.log('[CwdPicker] Writing cd command:', cdCmd);
       window.api.terminal.write(terminalId, cdCmd);
+      console.log('[CwdPicker] Updating cwd to:', path);
       await window.api.terminal.updateCwd(terminalId, path);
+      console.log('[CwdPicker] Cwd updated successfully');
       onClose();
     } else {
       // Non-shell → call onConfirmExit callback
+      console.log('[CwdPicker] Non-shell process, calling onConfirmExit');
       if (onConfirmExit) {
         onConfirmExit(processName, path);
       }
@@ -99,7 +106,9 @@ export function CwdPicker({
   };
 
   const handleBrowse = async () => {
+    console.log('[CwdPicker] handleBrowse called, currentCwd:', currentCwd);
     const result = await window.api.fs.selectDirectory(currentCwd);
+    console.log('[CwdPicker] selectDirectory result:', result);
     if (result.success && result.data) {
       await handleSelectPath(result.data as string);
     }

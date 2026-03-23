@@ -232,7 +232,9 @@ export function TerminalProvider({ children }: { children: ReactNode }): JSX.Ele
     });
 
     const unsubCwd = window.api.terminal.onCwdChange?.((event) => {
+      console.log('[TerminalContext] CWD_CHANGED event received:', event);
       dispatch({ type: 'UPDATE_CWD', id: event.id, cwd: event.cwd });
+      console.log('[TerminalContext] UPDATE_CWD dispatched');
     });
 
     return () => {

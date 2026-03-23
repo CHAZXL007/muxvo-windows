@@ -99,11 +99,24 @@ export function createFsHandlers() {
       }
     },
 
-    async selectDirectory(params?: { defaultPath?: string }): Promise<Record<string, unknown>> {
-      const result = await dialog.showOpenDialog({
+    async selectDirectory(params?: { defaultPath?: string }, parentWindow?: BrowserWindow | null): Promise<Record<string, unknown>> {
+      console.log('[selectDirectory] Starting dialog, parentWindow:', parentWindow?.id, 'defaultPath:', params?.defaultPath);
+
+      // Ensure parent window is valid and visible
+      if (parentWindow && !parentWindow.isDestroyed()) {
+        if (!parentWindow.isVisible()) {
+          parentWindow.show();
+        }
+        parentWindow.focus();
+      }
+
+      const result = await dialog.showOpenDialog(parentWindow || undefined, {
         properties: ['openDirectory'],
         defaultPath: params?.defaultPath,
       });
+
+      console.log('[selectDirectory] Dialog result - canceled:', result.canceled, 'filePaths:', result.filePaths);
+
       if (result.canceled || result.filePaths.length === 0) {
         return { success: false };
       }
@@ -133,8 +146,23 @@ export function registerFsHandlers(): void {
     return handlers.writeFile(params);
   });
 
-  ipcMain.handle(IPC_CHANNELS.FS.SELECT_DIRECTORY, async (_event, params?: { defaultPath?: string }) => {
-    return handlers.selectDirectory(params);
+  ipcMain.handle(IPC_CHANNELS.FS.SELECT_DIRECTORY, async (event, params?: { defaultPath?: string }) => {
+    const parentWindow = BrowserWindow.fromWebContents(event.sender);
+    console.log('[MUXVO:FS] selectDirectory called, defaultPath:', params?.defaultPath, 'parentWindow:', parentWindow?.id);
+
+    // Ensure the dialog is shown in the next tick to avoid UI blocking
+    return new Promise((resolve) => {
+      setImmediate(async () => {
+        try {
+          const result = await handlers.selectDirectory(params, parentWindow);
+          console.log('[MUXVO:FS] selectDirectory result:', result);
+          resolve(result);
+        } catch (error) {
+          console.error('[MUXVO:FS] selectDirectory error:', error);
+          resolve({ success: false, error: { message: String(error) } });
+        }
+      });
+    });
   });
 
   // Right-click context menu for file/folder items

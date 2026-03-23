@@ -95,12 +95,17 @@ export function registerTerminalHandlers(
 
   // terminal:update-cwd — invoke
   ipcMain.handle(IPC_CHANNELS.TERMINAL.UPDATE_CWD, async (_event, req: { id: string; cwd: string }) => {
+    console.log('[TerminalHandlers] UPDATE_CWD called:', req);
     const ok = manager.updateCwd(req.id, req.cwd);
+    console.log('[TerminalHandlers] updateCwd result:', ok);
     onTerminalChange?.();
     if (ok) {
       const win = BrowserWindow.getAllWindows()[0];
       if (win && !win.isDestroyed()) {
+        console.log('[TerminalHandlers] Sending CWD_CHANGED event:', { id: req.id, cwd: req.cwd });
         win.webContents.send(IPC_CHANNELS.TERMINAL.CWD_CHANGED, { id: req.id, cwd: req.cwd });
+      } else {
+        console.error('[TerminalHandlers] No valid window found to send CWD_CHANGED');
       }
     }
     return { success: ok };
