@@ -169,9 +169,12 @@ export function TileHeader({
 
   const handleCwdClick = (e: React.MouseEvent) => {
     e.stopPropagation();
+    console.log('[TileHeader] handleCwdClick called, compact:', compact, 'cwdRef:', !!cwdRef.current);
     if (!compact && cwdRef.current) {
       const rect = cwdRef.current.getBoundingClientRect();
+      console.log('[TileHeader] Setting anchorRect:', { top: rect.bottom + 4, left: rect.left });
       setCwdAnchorRect({ top: rect.bottom + 4, left: rect.left });
+      console.log('[TileHeader] Setting cwdPickerOpen to true');
       setCwdPickerOpen(true);
     }
   };

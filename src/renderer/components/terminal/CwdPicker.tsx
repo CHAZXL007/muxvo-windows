@@ -42,6 +42,11 @@ export function CwdPicker({
   const popupRef = useRef<HTMLDivElement>(null);
   const homePath = window.api.app.getHomePath();
 
+  // Log when picker opens/closes
+  useEffect(() => {
+    console.log('[CwdPicker] open changed:', open, 'anchorRect:', anchorRect);
+  }, [open, anchorRect]);
+
   const quickPaths = [
     { label: '~ (Home)', path: homePath },
     { label: '~/Desktop', path: `${homePath}/Desktop` },
@@ -74,20 +79,20 @@ export function CwdPicker({
 
   const handleSelectPath = async (path: string) => {
     console.log('[CwdPicker] handleSelectPath called, path:', path);
-    // Get foreground process
-    const processResp = await window.api.terminal.getForegroundProcess(terminalId);
-    console.log('[CwdPicker] getForegroundProcess result:', processResp);
-    if (!processResp.success || !processResp.data) {
-      console.error('Failed to get foreground process');
-      return;
-    }
+    try {
+      // Get foreground process
+      const processResp = await window.api.terminal.getForegroundProcess(terminalId);
+      console.log('[CwdPicker] getForegroundProcess result:', processResp);
 
-    const processName = processResp.data.name;
-    console.log('[CwdPicker] processName:', processName, 'isShell:', isShellProcess(processName));
+      if (!processResp.success || !processResp.data) {
+        console.error('[CwdPicker] Failed to get foreground process, but proceeding anyway');
+      }
 
-    // Check if it's a shell
-    if (isShellProcess(processName)) {
-      // Shell → write cd command + update cwd
+      const processName = processResp?.data?.name || 'unknown';
+      console.log('[CwdPicker] processName:', processName, 'isShell:', isShellProcess(processName));
+
+      // Try to write cd command and update cwd regardless of process type
+      // This ensures directory switching works even if process detection fails
       const cdCmd = `cd ${escapeShellPath(path)}\n`;
       console.log('[CwdPicker] Writing cd command:', cdCmd);
       window.api.terminal.write(terminalId, cdCmd);
@@ -95,22 +100,37 @@ export function CwdPicker({
       await window.api.terminal.updateCwd(terminalId, path);
       console.log('[CwdPicker] Cwd updated successfully');
       onClose();
-    } else {
-      // Non-shell → call onConfirmExit callback
-      console.log('[CwdPicker] Non-shell process, calling onConfirmExit');
-      if (onConfirmExit) {
-        onConfirmExit(processName, path);
-      }
-      onClose();
+    } catch (error) {
+      console.error('[CwdPicker] Error in handleSelectPath:', error);
     }
   };
 
   const handleBrowse = async () => {
     console.log('[CwdPicker] handleBrowse called, currentCwd:', currentCwd);
-    const result = await window.api.fs.selectDirectory(currentCwd);
-    console.log('[CwdPicker] selectDirectory result:', result);
-    if (result.success && result.data) {
-      await handleSelectPath(result.data as string);
+    try {
+      const result = await window.api.fs.selectDirectory(currentCwd);
+      console.log('[CwdPicker] selectDirectory result:', result);
+      if (result.success && result.data) {
+        const selectedPath = result.data as string;
+        console.log('[CwdPicker] Directory selected:', selectedPath);
+
+        // Simplified: directly execute cd and update cwd without process checks
+        const cdCmd = `cd ${escapeShellPath(selectedPath)}\n`;
+        console.log('[CwdPicker] Writing cd command:', cdCmd);
+        window.api.terminal.write(terminalId, cdCmd);
+
+        console.log('[CwdPicker] Updating cwd to:', selectedPath);
+        await window.api.terminal.updateCwd(terminalId, selectedPath);
+
+        console.log('[CwdPicker] Directory switch completed');
+        onClose();
+      } else {
+        console.log('[CwdPicker] Dialog was canceled or failed');
+        onClose();
+      }
+    } catch (error) {
+      console.error('[CwdPicker] Error in handleBrowse:', error);
+      onClose();
     }
   };
 

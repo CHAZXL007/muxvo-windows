@@ -32,6 +32,10 @@ export function registerTerminalHandlers(
 
   // terminal:write — one-way (R->M fire-and-forget)
   ipcMain.on(IPC_CHANNELS.TERMINAL.WRITE, (_event, req: { id: string; data: string }) => {
+    // Only log cd commands to reduce noise
+    if (req.data.trim().startsWith('cd ')) {
+      console.log('[TerminalHandlers] WRITE called for terminal:', req.id, 'data:', req.data.trim());
+    }
     manager.write(req.id, req.data);
   });
 
@@ -68,10 +72,13 @@ export function registerTerminalHandlers(
 
   // terminal:get-foreground-process — invoke
   ipcMain.handle(IPC_CHANNELS.TERMINAL.GET_FOREGROUND_PROCESS, async (_event, req: { id: string }) => {
+    console.log('[TerminalHandlers] GET_FOREGROUND_PROCESS called for terminal:', req.id);
     const info = manager.getForegroundProcess(req.id);
     if (!info) {
+      console.error('[TerminalHandlers] Terminal not found:', req.id);
       return { success: false, error: 'Terminal not found' };
     }
+    console.log('[TerminalHandlers] GET_FOREGROUND_PROCESS result:', info);
     return { success: true, data: info };
   });
 
@@ -94,20 +101,26 @@ export function registerTerminalHandlers(
   });
 
   // terminal:update-cwd — invoke
-  ipcMain.handle(IPC_CHANNELS.TERMINAL.UPDATE_CWD, async (_event, req: { id: string; cwd: string }) => {
+  ipcMain.handle(IPC_CHANNELS.TERMINAL.UPDATE_CWD, async (event, req: { id: string; cwd: string }) => {
     console.log('[TerminalHandlers] UPDATE_CWD called:', req);
     const ok = manager.updateCwd(req.id, req.cwd);
     console.log('[TerminalHandlers] updateCwd result:', ok);
     onTerminalChange?.();
+
     if (ok) {
-      const win = BrowserWindow.getAllWindows()[0];
+      const win = BrowserWindow.fromWebContents(event.sender);
       if (win && !win.isDestroyed()) {
-        console.log('[TerminalHandlers] Sending CWD_CHANGED event:', { id: req.id, cwd: req.cwd });
+        console.log('[TerminalHandlers] Sending CWD_CHANGED event to window:', win.id, { id: req.id, cwd: req.cwd });
         win.webContents.send(IPC_CHANNELS.TERMINAL.CWD_CHANGED, { id: req.id, cwd: req.cwd });
+        console.log('[TerminalHandlers] CWD_CHANGED event sent successfully');
       } else {
         console.error('[TerminalHandlers] No valid window found to send CWD_CHANGED');
       }
+    } else {
+      console.error('[TerminalHandlers] updateCwd failed, not sending CWD_CHANGED event');
     }
+
+    console.log('[TerminalHandlers] UPDATE_CWD returning:', { success: ok });
     return { success: ok };
   });
 }

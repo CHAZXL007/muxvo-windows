@@ -102,25 +102,38 @@ export function createFsHandlers() {
     async selectDirectory(params?: { defaultPath?: string }, parentWindow?: BrowserWindow | null): Promise<Record<string, unknown>> {
       console.log('[selectDirectory] Starting dialog, parentWindow:', parentWindow?.id, 'defaultPath:', params?.defaultPath);
 
-      // Ensure parent window is valid and visible
-      if (parentWindow && !parentWindow.isDestroyed()) {
-        if (!parentWindow.isVisible()) {
-          parentWindow.show();
+      try {
+        // Ensure parent window is valid and visible
+        if (parentWindow && !parentWindow.isDestroyed()) {
+          if (!parentWindow.isVisible()) {
+            console.log('[selectDirectory] Making parent window visible');
+            parentWindow.show();
+          }
+          console.log('[selectDirectory] Focusing parent window');
+          parentWindow.focus();
+        } else {
+          console.log('[selectDirectory] No valid parent window, will use default');
         }
-        parentWindow.focus();
+
+        console.log('[selectDirectory] Calling dialog.showOpenDialog...');
+        const result = await dialog.showOpenDialog(parentWindow || undefined, {
+          properties: ['openDirectory'],
+          defaultPath: params?.defaultPath,
+        });
+
+        console.log('[selectDirectory] Dialog result - canceled:', result.canceled, 'filePaths:', result.filePaths);
+
+        if (result.canceled || result.filePaths.length === 0) {
+          console.log('[selectDirectory] User canceled or no file selected');
+          return { success: false };
+        }
+
+        console.log('[selectDirectory] Directory selected:', result.filePaths[0]);
+        return { success: true, data: result.filePaths[0] };
+      } catch (error) {
+        console.error('[selectDirectory] Error:', error);
+        return { success: false, error: { message: String(error) } };
       }
-
-      const result = await dialog.showOpenDialog(parentWindow || undefined, {
-        properties: ['openDirectory'],
-        defaultPath: params?.defaultPath,
-      });
-
-      console.log('[selectDirectory] Dialog result - canceled:', result.canceled, 'filePaths:', result.filePaths);
-
-      if (result.canceled || result.filePaths.length === 0) {
-        return { success: false };
-      }
-      return { success: true, data: result.filePaths[0] };
     },
   };
 }
