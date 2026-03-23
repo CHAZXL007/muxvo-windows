@@ -1,4 +1,4 @@
-import { ipcMain, app } from 'electron';
+import { ipcMain, app, BrowserWindow } from 'electron';
 import { readFile } from 'fs/promises';
 import { join } from 'path';
 import { is } from '@electron-toolkit/utils';
@@ -40,5 +40,26 @@ export function registerAppHandlers(): void {
     } catch {
       return [];
     }
+  });
+
+  // Window control handlers
+  ipcMain.handle(IPC_CHANNELS.APP.WINDOW_MINIMIZE, (event) => {
+    const win = BrowserWindow.fromWebContents(event.sender);
+    if (win) win.minimize();
+  });
+
+  ipcMain.handle(IPC_CHANNELS.APP.WINDOW_MAXIMIZE, (event) => {
+    const win = BrowserWindow.fromWebContents(event.sender);
+    if (win) win.maximize();
+  });
+
+  ipcMain.handle(IPC_CHANNELS.APP.WINDOW_UNMAXIMIZE, (event) => {
+    const win = BrowserWindow.fromWebContents(event.sender);
+    if (win) win.unmaximize();
+  });
+
+  ipcMain.handle(IPC_CHANNELS.APP.WINDOW_CLOSE, (event) => {
+    const win = BrowserWindow.fromWebContents(event.sender);
+    if (win) win.close();
   });
 }

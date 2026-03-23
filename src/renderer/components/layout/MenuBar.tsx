@@ -8,6 +8,7 @@
  * positioned by the OS.
  */
 
+import { useState, useEffect } from 'react';
 import { usePanelContext } from '@/renderer/contexts/PanelContext';
 import { useTerminalDispatch, useTerminalState } from '@/renderer/contexts/TerminalContext';
 import { useI18n } from '@/renderer/i18n';
@@ -31,6 +32,40 @@ export function MenuBar({ viewMode = 'Tiling', onBackToTiling, terminalCount = 0
   const terminalDispatch = useTerminalDispatch();
   const terminalState = useTerminalState();
   const { t, locale, setLocale } = useI18n();
+
+  // Window maximized state tracking
+  const [isMaximized, setIsMaximized] = useState(false);
+
+  useEffect(() => {
+    // Check window maximize state on mount and when window is restored
+    const checkMaximized = async () => {
+      try {
+        // We'll use the window's maximize state from Electron
+        // For now, default to false (will be updated by window events)
+      } catch (err) {
+        console.error('Failed to check window state:', err);
+      }
+    };
+    checkMaximized();
+  }, []);
+
+  const handleMinimize = () => {
+    window.api.app.windowMinimize();
+  };
+
+  const handleMaximize = () => {
+    if (isMaximized) {
+      window.api.app.windowUnmaximize();
+      setIsMaximized(false);
+    } else {
+      window.api.app.windowMaximize();
+      setIsMaximized(true);
+    }
+  };
+
+  const handleClose = () => {
+    window.api.app.windowClose();
+  };
 
   const chatOpen = state.chatHistory.open;
   const skillsOpen = state.skillsPanel.open;
@@ -201,6 +236,44 @@ export function MenuBar({ viewMode = 'Tiling', onBackToTiling, terminalCount = 0
             <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z" />
           </svg>
         </button>
+
+        {/* Window Controls */}
+        <div className="menu-bar__window-controls">
+          <button
+            className="menu-bar__window-btn menu-bar__window-btn--minimize"
+            onClick={handleMinimize}
+            title="最小化"
+          >
+            <svg viewBox="0 0 12 12" width="12" height="12">
+              <rect x="0" y="5" width="12" height="2" fill="currentColor" />
+            </svg>
+          </button>
+          <button
+            className="menu-bar__window-btn menu-bar__window-btn--maximize"
+            onClick={handleMaximize}
+            title={isMaximized ? "还原" : "最大化"}
+          >
+            {isMaximized ? (
+              <svg viewBox="0 0 12 12" width="12" height="12">
+                <rect x="1" y="3" width="10" height="8" fill="none" stroke="currentColor" strokeWidth="1" />
+                <polyline points="2,1 2,3 11,3" fill="none" stroke="currentColor" strokeWidth="1" />
+              </svg>
+            ) : (
+              <svg viewBox="0 0 12 12" width="12" height="12">
+                <rect x="1" y="1" width="10" height="10" fill="none" stroke="currentColor" strokeWidth="1" />
+              </svg>
+            )}
+          </button>
+          <button
+            className="menu-bar__window-btn menu-bar__window-btn--close"
+            onClick={handleClose}
+            title="关闭"
+          >
+            <svg viewBox="0 0 12 12" width="12" height="12">
+              <path d="M1 1L11 11M11 1L1 11" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+            </svg>
+          </button>
+        </div>
       </div>
     </header>
   );

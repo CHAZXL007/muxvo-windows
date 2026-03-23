@@ -85,6 +85,10 @@ export const IPC_CHANNELS = {
     CONFIRM_CLOSE: 'app:confirm-close',
     CANCEL_CLOSE: 'app:cancel-close',
     OPEN_WORKSPACE_MANAGER: 'app:open-workspace-manager',
+    WINDOW_MINIMIZE: 'app:window-minimize',
+    WINDOW_MAXIMIZE: 'app:window-maximize',
+    WINDOW_UNMAXIMIZE: 'app:window-unmaximize',
+    WINDOW_CLOSE: 'app:window-close',
   },
   DISCOVERY: {
     FETCH: 'discovery:fetch',

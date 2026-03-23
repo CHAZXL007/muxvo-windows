@@ -132,6 +132,11 @@ const api = {
       ipcRenderer.on(IPC_CHANNELS.APP.OPEN_WORKSPACE_MANAGER, handler);
       return () => { ipcRenderer.removeListener(IPC_CHANNELS.APP.OPEN_WORKSPACE_MANAGER, handler); };
     },
+    // Window control methods
+    windowMinimize: () => ipcRenderer.invoke(IPC_CHANNELS.APP.WINDOW_MINIMIZE),
+    windowMaximize: () => ipcRenderer.invoke(IPC_CHANNELS.APP.WINDOW_MAXIMIZE),
+    windowUnmaximize: () => ipcRenderer.invoke(IPC_CHANNELS.APP.WINDOW_UNMAXIMIZE),
+    windowClose: () => ipcRenderer.invoke(IPC_CHANNELS.APP.WINDOW_CLOSE),
   },
 
   // --- FS domain ---
