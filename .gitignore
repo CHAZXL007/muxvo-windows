@@ -5,6 +5,11 @@ node_modules/
 dist/
 out/
 
+# Build artifacts (should not be committed)
+*.exe
+*.rar
+*.zip
+
 # OS files
 .DS_Store
 Thumbs.db
